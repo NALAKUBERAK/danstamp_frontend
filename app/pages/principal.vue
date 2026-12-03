@@ -1,10 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import imagenSuperior from '~/assets/paginaprincipal/1.png'
 import imagenProducto1 from '~/assets/paginaprincipal/2.png'
 import imagenProducto2 from '~/assets/paginaprincipal/3.png'
 import imagenProducto3 from '~/assets/paginaprincipal/4.png'
 import imagenProducto4 from '~/assets/paginaprincipal/5.png'
 import cafe from '~/assets/paginaprincipal/cafenube.png'
+
+const usuario = ref<{ role?: string } | null>(null)
+const enlaceCuenta = computed(() => {
+  const destinos: Record<string, string> = {
+    admin: '/admin',
+    empleado: '/empleado',
+    cliente: '/catalogo',
+  }
+  return usuario.value
+    ? { ruta: destinos[usuario.value.role || ''] || '/perfil', texto: 'Mi espacio' }
+    : { ruta: '/login', texto: 'Iniciar sesión' }
+})
 
 const productos = [
   { nombre: 'Camisetas', imagen: imagenProducto1, tono: 'rosa' },
@@ -25,6 +37,17 @@ const preguntas = [
   '¿Cuánto tarda mi pedido?',
   '¿Puedo llevar mi propio diseño?',
 ]
+
+onMounted(() => {
+  if (!localStorage.getItem('authToken')) return
+
+  try {
+    const storedUser = JSON.parse(localStorage.getItem('authUser') || 'null') as { role?: string } | null
+    if (storedUser && typeof storedUser.role === 'string') usuario.value = storedUser
+  } catch {
+    localStorage.removeItem('authUser')
+  }
+})
 </script>
 
 <template>
@@ -39,7 +62,7 @@ const preguntas = [
         <a href="#proceso">Cómo funciona</a>
         <a href="#preguntas">Preguntas</a>
       </nav>
-      <NuxtLink class="boton boton-oscuro" to="/login">Iniciar sesión <span>↗</span></NuxtLink>
+      <NuxtLink class="boton boton-oscuro" :to="enlaceCuenta.ruta">{{ enlaceCuenta.texto }} <span>↗</span></NuxtLink>
     </header>
 
     <section class="hero seccion-ancha">

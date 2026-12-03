@@ -256,10 +256,12 @@ onUnmounted(() => {
       <nav aria-label="Navegación principal">
         <NuxtLink to="/principal">Inicio</NuxtLink>
         <a href="#productos" aria-current="page">Catálogo</a>
+        <NuxtLink v-if="esCliente" to="/mis-pedidos">Mis pedidos</NuxtLink>
         <a href="#carrito">Carrito <span class="contador-carrito">{{ unidadesCarrito }}</span></a>
       </nav>
-      <NuxtLink v-if="!esCliente" to="/login?redirect=/catalogo" class="boton boton-oscuro">Iniciar sesión</NuxtLink>
-      <span v-else class="saludo-cliente">Compra segura · DAN'STAMP</span>
+      <NuxtLink v-if="!usuario" to="/login?redirect=/catalogo" class="boton boton-oscuro">Iniciar sesión</NuxtLink>
+      <NuxtLink v-else-if="esCliente" to="/mis-pedidos" class="boton boton-oscuro">Mis pedidos</NuxtLink>
+      <NuxtLink v-else to="/perfil" class="boton boton-oscuro">Mi perfil</NuxtLink>
     </header>
 
     <section class="catalogo-portada">
@@ -367,6 +369,9 @@ onUnmounted(() => {
           <textarea id="observaciones" v-model="observaciones" rows="3" placeholder="Indicaciones para tu pedido"></textarea>
           <p v-if="mensaje" class="aviso error" role="alert">{{ mensaje }}</p>
           <p v-if="pedidoCreado" class="aviso exito" role="status">{{ pedidoCreado }}</p>
+          <NuxtLink v-if="pedidoCreado" to="/mis-pedidos" class="enlace-seguimiento">
+            Ver estado de mi pedido <span aria-hidden="true">↗</span>
+          </NuxtLink>
           <button type="submit" class="boton boton-pedido" :disabled="checkoutDeshabilitado">
             {{ procesandoPedido ? 'Enviando pedido...' : 'Realizar pedido' }}
           </button>
@@ -442,6 +447,7 @@ onUnmounted(() => {
 .aviso { margin: 12px 0; border-radius: 7px; padding: 11px 13px; color: #553b4a; background: #f7e6ef; font-size: 12px; line-height: 1.45; }
 .aviso.error { color: #842e38; background: #fbe4e4; }
 .aviso.exito { color: #245c3e; background: #dff3e5; }
+.enlace-seguimiento { display: inline-block; color: #a93171; font-size: 11px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 .panel-carrito { position: sticky; top: 18px; border: 1px solid #eee6eb; border-radius: 9px; padding: 22px; background: #fff; box-shadow: 0 8px 24px rgba(48, 29, 42, .05); }
 .titulo-carrito { align-items: center; margin-bottom: 12px; }

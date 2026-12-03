@@ -35,6 +35,8 @@ const cotizaciones = computed(() => pedidos.value.filter((pedido) => pedido.esta
 
 const etiquetasEstado: Record<string, string> = {
   pendiente: 'Pendiente',
+  aprobado: 'Aprobado',
+  rechazado: 'Rechazado',
   en_proceso: 'En proceso',
   terminado: 'Terminado',
   entregado: 'Entregado',
@@ -110,11 +112,6 @@ function formatoFecha(fecha: string | null): string {
   })
 }
 
-function cerrarSesion() {
-  localStorage.removeItem('authToken')
-  localStorage.removeItem('authUser')
-  navigateTo('/login', { replace: true })
-}
 </script>
 
 <template>
@@ -123,11 +120,6 @@ function cerrarSesion() {
       <NuxtLink class="empleado-marca" to="/principal" aria-label="Ir al inicio">
         <BrandLogo size="medium" />
       </NuxtLink>
-      <div class="empleado-perfil">
-        <span>{{ usuario?.fullName || 'Trabajador' }}</span>
-        <span class="rol-badge">TRABAJADOR</span>
-        <button type="button" @click="cerrarSesion">Cerrar sesión</button>
-      </div>
     </header>
 
     <section class="empleado-contenido">
@@ -155,9 +147,14 @@ function cerrarSesion() {
               <select v-model="filtro">
                 <option value="todos">Todos</option>
                 <option value="pendiente">Pendientes</option>
+                <option value="aprobado">Aprobados</option>
+                <option value="rechazado">Rechazados</option>
                 <option value="en_proceso">En proceso</option>
                 <option value="terminado">Terminados</option>
+                <option value="entregado">Entregados</option>
+                <option value="cancelado">Cancelados</option>
                 <option value="cotizacion">Cotizaciones</option>
+                <option value="cotizacion_enviada">Cotizaciones enviadas</option>
               </select>
             </label>
           </header>
@@ -177,7 +174,14 @@ function cerrarSesion() {
                   <td>{{ formatoFecha(pedido.fecha_pedido) }}</td>
                   <td>{{ formatoFecha(pedido.fecha_entrega_estimada) }}</td>
                   <td>{{ formatoMoneda(pedido.total) }}</td>
-                  <td><span class="estado-pedido" :class="`estado-${pedido.estado}`">{{ nombreEstado(pedido.estado) }}</span></td>
+                  <td>
+                    <span class="estado-pedido" :class="`estado-${pedido.estado}`">{{ nombreEstado(pedido.estado) }}</span>
+                    <PedidoStatusActions
+                      :pedido-id="pedido.id_pedido"
+                      :estado="pedido.estado"
+                      @actualizado="pedido.estado = $event"
+                    />
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -194,9 +198,6 @@ function cerrarSesion() {
 .empleado-page { --empleado-rosa: #e56ddd; --empleado-lila: #f3c7ef; --empleado-ink: #28212d; min-height: 100vh; color: var(--empleado-ink); background: linear-gradient(125deg, #f8d7f0 0%, #e8d6f7 48%, #fff4f8 100%); font-family: 'DM Sans', Arial, sans-serif; }
 .empleado-topbar { display: flex; justify-content: space-between; align-items: center; min-height: 64px; padding: 0 6vw; border-bottom: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.65); }
 .empleado-marca { display: flex; align-items: center; text-decoration: none; }
-.empleado-perfil { display: flex; align-items: center; gap: 13px; font-size: 11px; }
-.rol-badge { padding: 5px 8px; border-radius: 99px; color: #8e328f; background: #f4e3f5; font-size: 8px; font-weight: 700; letter-spacing: .06em; }
-.empleado-perfil button { padding: 8px 12px; border: 1px solid #e6d9e8; border-radius: 99px; color: #55485b; background: white; cursor: pointer; font: inherit; font-size: 10px; }
 .empleado-contenido { max-width: 1180px; margin: auto; padding: 48px 28px 60px; }
 .empleado-intro { margin-bottom: 28px; }
 .empleado-eyebrow { margin: 0 0 8px; color: #946c9a; font-size: 9px; font-weight: 700; letter-spacing: .14em; }
@@ -221,10 +222,12 @@ function cerrarSesion() {
 .estado-pedido { display: inline-block; padding: 5px 8px; border-radius: 99px; color: #8e328f; background: #f4e5f5; font-size: 8px; font-weight: 700; }
 .estado-entregado { color: #317b58; background: #e4f4e9; }
 .estado-cancelado { color: #a44c5d; background: #fae9ec; }
+.estado-rechazado { color: #a44c5d; background: #fae9ec; }
+.estado-aprobado { color: #317b58; background: #e4f4e9; }
 .estado-en_proceso { color: #4a70a1; background: #e8f1fb; }
 .empleado-vacio, .empleado-cargando, .empleado-error { padding: 32px 16px; border-radius: 10px; color: #796c7d; background: rgba(255,255,255,.75); font-size: 11px; text-align: center; }
 .empleado-error { color: #9c2a52; background: #fff0f3; }
 
 @media (max-width: 760px) { .empleado-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }.empleado-contenido { padding: 34px 18px 44px; }.empleado-pedidos { padding: 17px 13px; } }
-@media (max-width: 480px) { .empleado-topbar { align-items: start; flex-direction: column; gap: 10px; padding: 12px 16px; }.empleado-perfil { width: 100%; justify-content: space-between; }.empleado-resumen article { gap: 9px; padding: 11px; }.resumen-icono { flex-basis: 35px; height: 35px; }.empleado-resumen small { font-size: 7px; }.empleado-resumen strong { font-size: 17px; }.pedidos-heading { align-items: start; flex-direction: column; }.pedidos-heading select { width: 100%; } }
+@media (max-width: 480px) { .empleado-topbar { min-height: 58px; padding: 0 16px; }.empleado-resumen article { gap: 9px; padding: 11px; }.resumen-icono { flex-basis: 35px; height: 35px; }.empleado-resumen small { font-size: 7px; }.empleado-resumen strong { font-size: 17px; }.pedidos-heading { align-items: start; flex-direction: column; }.pedidos-heading select { width: 100%; } }
 </style>

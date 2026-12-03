@@ -1,5 +1,6 @@
 <template>
   <div>
+    <SessionActions />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

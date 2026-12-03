@@ -3,11 +3,13 @@ interface Pedido {
   id_pedido: number
   fecha_pedido: string
   cliente: { nombres: string; apellidos: string; email: string }
+  operario: { id_usuario: number } | null
   total: string
   estado: string
 }
 
 interface UsuarioSesion {
+  id?: number
   fullName?: string
   role?: string
 }
@@ -110,6 +112,8 @@ function formatoMoneda(valor: string): string {
 function etiquetaEstado(estado: string): string {
   const etiquetas: Record<string, string> = {
     pendiente: 'Pendiente',
+    aprobado: 'Aprobado',
+    rechazado: 'Rechazado',
     en_proceso: 'En proceso',
     terminado: 'Terminado',
     entregado: 'Entregado',
@@ -120,11 +124,12 @@ function etiquetaEstado(estado: string): string {
   return etiquetas[estado] || estado
 }
 
-function cerrarSesion() {
-  localStorage.removeItem('authToken')
-  localStorage.removeItem('authUser')
-  navigateTo('/login', { replace: true })
+function puedeCambiarEstado(pedido: Pedido): boolean {
+  if (usuario.value?.role?.toLowerCase() === 'admin') return true
+  if (pedido.operario?.id_usuario === usuario.value?.id) return true
+  return !pedido.operario && ['pendiente', 'aprobado'].includes(pedido.estado)
 }
+
 </script>
 
 <template>
@@ -144,7 +149,7 @@ function cerrarSesion() {
         <NuxtLink class="nav-item active" to="/admin/pedidos"><span>🛒</span> Pedidos</NuxtLink>
         <NuxtLink class="nav-item" to="/admin/productos"><span>▣</span> Productos</NuxtLink>
       </nav>
-      <button class="pedidos-logout" type="button" @click="cerrarSesion"><span>↪</span> Cerrar sesión</button>
+      <NuxtLink class="pedidos-logout" to="/perfil"><span>♙</span> Mi perfil</NuxtLink>
     </aside>
 
     <section class="pedidos-main">
@@ -192,7 +197,15 @@ function cerrarSesion() {
                   </td>
                   <td>{{ formatoFecha(pedido.fecha_pedido) }}</td>
                   <td>{{ formatoMoneda(pedido.total) }}</td>
-                  <td><span class="estado-pedido" :class="`estado-${pedido.estado}`">{{ etiquetaEstado(pedido.estado) }}</span></td>
+                  <td>
+                    <span class="estado-pedido" :class="`estado-${pedido.estado}`">{{ etiquetaEstado(pedido.estado) }}</span>
+                    <PedidoStatusActions
+                      :pedido-id="pedido.id_pedido"
+                      :estado="pedido.estado"
+                      :puede-gestionar="puedeCambiarEstado(pedido)"
+                      @actualizado="pedido.estado = $event"
+                    />
+                  </td>
                 </tr>
                 <tr v-if="!pedidosFiltrados.length">
                   <td colspan="5" class="pedidos-vacio">{{ pedidos.length ? 'No hay pedidos que coincidan con la búsqueda.' : 'Todavía no hay pedidos registrados.' }}</td>
@@ -262,6 +275,8 @@ function cerrarSesion() {
 .pedidos-table td:nth-child(2) small { margin-top: 3px; color: #887b8b; font-size: 9px; }
 .estado-pedido { display: inline-block; padding: 4px 8px; border-radius: 999px; color: #765879; background: #f1e8f2; font-size: 9px; }
 .estado-pedido.estado-pendiente, .estado-pedido.estado-cotizacion { color: #88611e; background: #fff1d6; }
+.estado-pedido.estado-aprobado { color: #237b57; background: #e2f5e9; }
+.estado-pedido.estado-rechazado { color: #9c2a52; background: #fde7eb; }
 .estado-pedido.estado-en_proceso, .estado-pedido.estado-cotizacion_enviada { color: #236896; background: #e2f2fc; }
 .estado-pedido.estado-terminado { color: #644993; background: #eee7fa; }
 .estado-pedido.estado-entregado { color: #237b57; background: #e2f5e9; }

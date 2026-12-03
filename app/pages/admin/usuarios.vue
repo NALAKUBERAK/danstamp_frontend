@@ -92,11 +92,6 @@ onMounted(async () => {
   }
 })
 
-function cerrarSesion() {
-  localStorage.removeItem('authToken')
-  localStorage.removeItem('authUser')
-  navigateTo('/login', { replace: true })
-}
 </script>
 
 <template>
@@ -116,7 +111,7 @@ function cerrarSesion() {
         <NuxtLink class="nav-item" to="/admin/pedidos"><span>🛒</span> Pedidos</NuxtLink>
         <NuxtLink class="nav-item" to="/admin/productos"><span>▣</span> Productos</NuxtLink>
       </nav>
-      <button class="usuarios-logout" type="button" @click="cerrarSesion"><span>↪</span> Cerrar sesión</button>
+      <NuxtLink class="usuarios-logout" to="/perfil"><span>♙</span> Mi perfil</NuxtLink>
     </aside>
 
     <section class="usuarios-main">

@@ -340,11 +340,6 @@ function exportarCsv() {
   URL.revokeObjectURL(enlace.href)
 }
 
-function cerrarSesion() {
-  localStorage.removeItem('authToken')
-  localStorage.removeItem('authUser')
-  navigateTo('/login', { replace: true })
-}
 </script>
 
 <template>
@@ -364,7 +359,7 @@ function cerrarSesion() {
         <NuxtLink class="nav-item" to="/admin/pedidos"><span>🛒</span> Pedidos</NuxtLink>
         <NuxtLink class="nav-item active" to="/admin/productos"><span>▣</span> Catálogo de productos</NuxtLink>
       </nav>
-      <button class="logout-button" type="button" @click="cerrarSesion"><span>↪</span> Cerrar sesión</button>
+      <NuxtLink class="logout-button" to="/perfil"><span>♙</span> Mi perfil</NuxtLink>
     </aside>
 
     <section class="admin-content">

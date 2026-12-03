@@ -205,6 +205,8 @@ function formatoFecha(fecha: string): string {
 function nombreEstado(estado: string): string {
   const nombres: Record<string, string> = {
     pendiente: 'Pendientes',
+    aprobado: 'Aprobados',
+    rechazado: 'Rechazados',
     en_proceso: 'En proceso',
     terminado: 'Terminados',
     entregado: 'Entregados',
@@ -219,11 +221,6 @@ function porcentaje(valor: number, maximo: number): string {
   return maximo > 0 ? `${(valor / maximo) * 100}%` : '0%'
 }
 
-function cerrarSesion() {
-  localStorage.removeItem('authToken')
-  localStorage.removeItem('authUser')
-  navigateTo('/login', { replace: true })
-}
 </script>
 
 <template>
@@ -246,7 +243,7 @@ function cerrarSesion() {
         <NuxtLink class="nav-link" to="/admin/pedidos"><span>🛒</span> Pedidos <b>›</b></NuxtLink>
       </nav>
 
-      <button class="dashboard-logout" type="button" @click="cerrarSesion"><span>↪</span> Cerrar sesión</button>
+      <NuxtLink class="dashboard-logout" to="/perfil"><span>♙</span> Mi perfil</NuxtLink>
     </aside>
 
     <section class="dashboard-main">
